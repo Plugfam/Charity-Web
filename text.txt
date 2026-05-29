@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Charity Education Complex | Nalerigu</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+        :root { --primary: #006400; --accent: #ffd700; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.85)), url('https://i.ibb.co.com/0j7V/nalerigu-school.jpg') center/cover no-repeat fixed;
+            color: white;
+            min-height: 100vh;
+        }
+        header {
+            background: rgba(0, 100, 0, 0.95);
+            padding: 1rem 5%;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo { display: flex; align-items: center; gap: 15px; }
+        .logo img { width: 60px; height: 60px; border-radius: 50%; }
+        nav ul { display: flex; list-style: none; gap: 25px; }
+        nav a { color: white; text-decoration: none; font-weight: 500; cursor: pointer; }
+        nav a:hover { color: var(--accent); }
+        .hero { height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; padding-top: 80px; }
+        .hero h1 { font-size: 4rem; margin-bottom: 10px; }
+        .motto { font-size: 1.8rem; color: var(--accent); }
+        .btn {
+            padding: 14px 35px;
+            background: var(--accent);
+            color: #006400;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 10px;
+        }
+        #dashboard { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #f8f9fa; color: #333; z-index: 3000; overflow: auto; }
+        .dashboard-header { background: var(--primary); color: white; padding: 20px 5%; display: flex; justify-content: space-between; align-items: center; }
+        .sidebar { position: fixed; left: 0; top: 70px; width: 260px; height: calc(100vh - 70px); background: #fff; border-right: 1px solid #ddd; padding: 20px; overflow-y: auto; }
+        .sidebar button { width: 100%; padding: 14px; margin: 8px 0; background: #f1f1f1; border: none; text-align: left; cursor: pointer; border-radius: 8px; }
+        .sidebar button.active { background: var(--primary); color: white; }
+        .main-content { margin-left: 280px; padding: 30px; }
+        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-bottom: 25px; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        th, td { padding: 12px; border-bottom: 1px solid #ddd; text-align: left; }
+        input, textarea, select { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 6px; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 4000; align-items: center; justify-content: center; }
+        .modal-content { background: white; padding: 30px; border-radius: 12px; width: 90%; max-width: 900px; max-height: 90vh; overflow: auto; color: #333; }
+        iframe { width: 100%; height: 80vh; border: none; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <img src="https://i.ibb.co.com/0j7V/nalerigu-school.jpg" alt="Logo">
+            <div>
+                <h2 style="margin:0; color:white;">CHARITY EDUCATION COMPLEX</h2>
+                <p style="margin:0; color:#ffd700;">Nalerigu • North East Region</p>
+            </div>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#home">Home</a></li>
+                <li><a href="#" onclick="showLoginModal()">Login</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section id="home" class="hero">
+        <div>
+            <h1>Charity Education Complex</h1>
+            <p class="motto">"Beyond Excellent"</p>
+            <p style="font-size:1.4rem;">Nalerigu, North East Region • Ghana</p>
+        </div>
+    </section>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <h2>Portal Login</h2>
+            <input type="text" id="loginUsername" placeholder="Username / Student ID">
+            <input type="password" id="loginPassword" placeholder="Password">
+            <button onclick="handleLogin()" class="btn" style="width:100%; margin-top:15px;">Login</button>
+            <p style="text-align:center; margin-top:15px; font-size:0.9rem;">
+                Admin: <strong>admin</strong> / <strong>Imhere$$$</strong><br>
+                Teacher: <strong>simon</strong> / <strong>teacher123</strong><br>
+                Parent: <strong>parent</strong> / <strong>parent123</strong>
+            </p>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard">
+        <div class="dashboard-header">
+            <div>
+                <h2>Charity Education Complex</h2>
+                <span id="userInfo"></span>
+            </div>
+            <button onclick="logout()" class="btn" style="background:#fff; color:#006400;">Logout</button>
+        </div>
+        <div class="sidebar" id="sidebar"></div>
+        <div class="main-content" id="mainContent"></div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let users = JSON.parse(localStorage.getItem('cec_users')) || [
+            {username: "admin", password: "Imhere$$$", role: "admin", name: "Mr. Sammy"},
+            {username: "simon", password: "teacher123", role: "teacher", name: "Mr. Simon"},
+            {username: "parent", password: "parent123", role: "parent", name: "Parent User"}
+        ];
+        let books = JSON.parse(localStorage.getItem('cec_books')) || [
+            {id:1, title:"Things Fall Apart", author:"Chinua Achebe", category:"Literature", pdf:"https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"},
+            {id:2, title:"The Boy Who Harnessed the Wind", author:"William Kamkwamba", category:"Biography", pdf:"https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"}
+        ];
+
+        function saveData() {
+            localStorage.setItem('cec_users', JSON.stringify(users));
+            localStorage.setItem('cec_books', JSON.stringify(books));
+        }
+
+        function showLoginModal() {
+            document.getElementById('loginModal').style.display = 'flex';
+        }
+
+        function handleLogin() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            const user = users.find(u => (u.username === username) && u.password === password);
+            if (user) {
+                currentUser = user;
+                document.getElementById('loginModal').style.display = 'none';
+                showDashboard();
+            } else {
+                alert("Invalid credentials");
+            }
+        }
+
+        function showDashboard() {
+            document.getElementById('dashboard').style.display = 'block';
+            document.getElementById('userInfo').innerHTML = `${currentUser.name} <span style="background:#ffd700;color:#006400;padding:5px 10px;border-radius:20px;">${currentUser.role.toUpperCase()}</span>`;
+            renderSidebar();
+            showSection(0);
+        }
+
+        function renderSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            let html = `<button onclick="showSection(0)" class="active">🏠 Home</button>`;
+            if (currentUser.role === 'admin' || currentUser.role === 'teacher') {
+                html += `
+                    <button onclick="showSection(1)">📢 Announcements</button>
+                    <button onclick="showSection(2)">📅 Attendance</button>
+                    <button onclick="showSection(3)">📚 Library</button>
+                `;
+            } else if (currentUser.role === 'parent') {
+                html += `<button onclick="showSection(3)">📚 Library</button>`;
+            }
+            sidebar.innerHTML = html;
+        }
+
+        function showSection(n) {
+            const content = document.getElementById('mainContent');
+            if (n === 3) {
+                content.innerHTML = `
+                    <h2>Digital Library Catalog</h2>
+                    <div class="card">
+                        <input type="text" id="bookSearch" placeholder="Search books..." onkeyup="searchBooks()">
+                    </div>
+                    <div id="bookList"></div>
+                `;
+                renderBooks();
+            }
+        }
+
+        function renderBooks() {
+            const container = document.getElementById('bookList');
+            container.innerHTML = books.map(book => `
+                <div class="card" style="margin-bottom:15px;">
+                    <h3>${book.title}</h3>
+                    <p><strong>Author:</strong> ${book.author}</p>
+                    <p><strong>Category:</strong> ${book.category}</p>
+                    <button onclick="openPDF('${book.pdf}', '${book.title}')" class="btn">📖 Read PDF</button>
+                </div>
+            `).join('');
+        }
+
+        function openPDF(url, title) {
+            document.body.innerHTML += `
+                <div class="modal" id="pdfModal" style="display:flex;">
+                    <div class="modal-content">
+                        <h2>${title}</h2>
+                        <iframe src="${url}"></iframe>
+                        <button onclick="closePDF()" class="btn" style="margin-top:10px;">Close Viewer</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function closePDF() {
+            const modal = document.getElementById('pdfModal');
+            if (modal) modal.remove();
+        }
+
+        function searchBooks() {
+            const term = document.getElementById('bookSearch').value.toLowerCase();
+            const filtered = books.filter(b => b.title.toLowerCase().includes(term) || b.author.toLowerCase().includes(term));
+            // Render filtered books (simplified)
+            document.getElementById('bookList').innerHTML = filtered.map(book => `
+                <div class="card">
+                    <h3>${book.title}</h3>
+                    <button onclick="openPDF('${book.pdf}', '${book.title}')" class="btn">Read</button>
+                </div>
+            `).join('');
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('dashboard').style.display = 'none';
+        }
+
+        window.onload = () => {
+            saveData();
+        };
+    </script>
+</body>
+</html>
